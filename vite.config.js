@@ -4,11 +4,7 @@ import vue from '@vitejs/plugin-vue'
 const repository = process.env.GITHUB_REPOSITORY?.split('/')[1] || ''
 const isUserSite = repository.endsWith('.github.io')
 
-const base = process.env.GITHUB_ACTIONS
-  ? isUserSite
-    ? '/'
-    : `/${repository}/`
-  : '/'
+const base = './'
 
 export default defineConfig({
   base,
