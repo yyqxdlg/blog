@@ -12,5 +12,8 @@ const base = process.env.GITHUB_ACTIONS
 
 export default defineConfig({
   base,
-  plugins: [vue()]
+  plugins: [vue()],
+  build: {
+    outDir: 'docs',
+  },
 })
