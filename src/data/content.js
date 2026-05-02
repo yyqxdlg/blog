@@ -1,332 +1,381 @@
-const rawNotes = [
-  {
-    id: 1,
-    slug: 'building-a-consistent-learning-system',
-    title: 'Building a consistent learning system',
-    date: '2026-03-24',
-    category: 'Learning Systems',
-    tags: ['planning', 'habits', 'workflow'],
-    excerpt:
-      'A simple structure for turning scattered study sessions into a repeatable system you can actually maintain.',
-    sections: [
-      {
-        heading: 'Why systems matter more than motivation',
-        paragraphs: [
-          'Motivation is useful for starting, but systems are what make learning sustainable across busy weeks.',
-          'A small weekly structure helps you keep momentum even when your energy and available time change.'
-        ]
-      },
-      {
-        heading: 'A simple weekly loop',
-        paragraphs: [
-          'Pick one main topic, one practice task, and one short reflection prompt for the week.',
-          'At the end of the week, keep the useful parts and remove anything that felt too heavy to maintain.'
-        ],
-        list: [
-          'Choose one focus topic',
-          'Schedule one output task',
-          'Write one short review note'
-        ]
-      },
-      {
-        heading: 'What to publish on the blog',
-        paragraphs: [
-          'Your blog does not need only polished tutorials. Short notes, learning logs, and project reflections are all valuable.',
-          'Over time, these entries become a visible record of how your thinking and skills evolve.'
-        ]
-      }
-    ]
-  },
-  {
-    id: 2,
-    slug: 'frontend-state-management-notes',
-    title: 'Frontend state management notes',
-    date: '2026-03-22',
-    category: 'Frontend',
-    tags: ['vue', 'state', 'architecture'],
-    excerpt:
-      'A compact set of notes on when local state is enough, when shared state helps, and how to avoid over-engineering.',
-    sections: [
-      {
-        heading: 'Start with the smallest possible state',
-        paragraphs: [
-          'Many interfaces work perfectly well with local component state and a few props.',
-          'Introduce global state only after you can clearly describe the pain caused by the current structure.'
-        ]
-      },
-      {
-        heading: 'Share state intentionally',
-        paragraphs: [
-          'When multiple pages depend on the same data, centralizing access can reduce duplication and improve consistency.',
-          'The goal is not to make everything global. The goal is to keep data flow easy to reason about.'
-        ]
-      },
-      {
-        heading: 'Turn notes into examples',
-        paragraphs: [
-          'As your blog grows, link technical notes to small demos or mini projects so your writing and portfolio reinforce each other.'
-        ]
-      }
-    ]
-  },
-  {
-    id: 3,
-    slug: 'reading-notes-for-clean-api-design',
-    title: 'Reading notes for clean API design',
-    date: '2026-03-20',
-    category: 'Reading Notes',
-    tags: ['backend', 'api', 'design'],
-    excerpt:
-      'A reading note template that helps capture principles, examples, and follow-up experiments from technical books or articles.',
-    sections: [
-      {
-        heading: 'Capture principles, not only quotes',
-        paragraphs: [
-          'The most useful reading notes usually summarize a concept in your own words and then connect it to something you have built.',
-          'This makes the note much easier to revisit later than a page full of copied highlights.'
-        ]
-      },
-      {
-        heading: 'Add one experiment',
-        paragraphs: [
-          'Every strong reading note suggests a next step: refactor a route, rename an endpoint, or sketch a better resource model.',
-          'Even a tiny experiment makes the reading note feel more alive and practical.'
-        ]
-      }
-    ]
-  },
-  {
-    id: 4,
-    slug: 'shipping-small-ai-projects',
-    title: 'Shipping small AI projects without getting stuck',
-    date: '2026-03-18',
-    category: 'AI / LLM',
-    tags: ['ai', 'llm', 'product'],
-    excerpt:
-      'A note on choosing smaller scopes, keeping prompts testable, and turning experiments into portfolio-ready work.',
-    sections: [
-      {
-        heading: 'Choose a narrow problem first',
-        paragraphs: [
-          'Small AI projects become easier to finish when they focus on one clear user action, such as summarizing notes or organizing data.',
-          'A narrow problem also gives you a cleaner way to evaluate whether the project is actually helping.'
-        ]
-      },
-      {
-        heading: 'Log what changed',
-        paragraphs: [
-          'Keep short notes about prompt adjustments, model choices, and evaluation examples.',
-          'Those notes later become excellent material for a project case study or learning post.'
-        ]
-      },
-      {
-        heading: 'Package the result well',
-        paragraphs: [
-          'A finished project page should explain the problem, your approach, your trade-offs, and what you learned.'
-        ]
-      }
-    ]
-  },
-  {
-    id: 5,
-    slug: 'dev-tools-i-actually-use',
-    title: 'Dev tools I actually use every week',
-    date: '2026-03-15',
-    category: 'Dev Tools',
-    tags: ['tools', 'workflow', 'productivity'],
-    excerpt:
-      'A practical list of the small tools and habits that make daily coding, note-taking, and publishing smoother.',
-    sections: [
-      {
-        heading: 'Pick tools that reduce friction',
-        paragraphs: [
-          'A tool is useful when it makes writing, coding, or reviewing easier, not when it adds another layer of setup.',
-          'The best tool stacks often look simple from the outside.'
-        ]
-      },
-      {
-        heading: 'Document your own defaults',
-        paragraphs: [
-          'When you find a setup that works, write it down. Future you will appreciate having a starting point instead of rebuilding everything from memory.'
-        ]
-      }
-    ]
-  },
-  {
-    id: 6,
-    slug: 'project-log-redesigning-my-blog-home',
-    title: 'Project log: redesigning my blog home',
-    date: '2026-03-12',
-    category: 'Project Logs',
-    tags: ['design', 'blog', 'iteration'],
-    excerpt:
-      'A short build log on moving from a basic blog layout to a homepage that can support both notes and projects.',
-    sections: [
-      {
-        heading: 'What felt missing before',
-        paragraphs: [
-          'The earlier version looked functional, but it did not clearly show categories, featured work, or where to start reading.',
-          'That made the site feel more like a demo than a personal knowledge space.'
-        ]
-      },
-      {
-        heading: 'What improved after restructuring',
-        paragraphs: [
-          'Adding a stronger homepage hierarchy immediately made the site easier to understand.',
-          'Readers can now browse notes, jump into projects, and see the broader shape of the site much faster.'
-        ]
-      }
-    ]
-  }
+import { toHash } from '../lib/format'
+
+const markdownFiles = import.meta.glob('../content/public/**/*.md', {
+  eager: true,
+  query: '?raw',
+  import: 'default'
+})
+
+const ENTRY_TYPE_DEFINITIONS = [
+  { value: 'topic-note', label: 'Topic note' },
+  { value: 'technical-note', label: 'Technical doc' },
+  { value: 'meeting-note', label: 'Meeting note' },
+  { value: 'project-log', label: 'Project log' },
+  { value: 'quick-note', label: 'Quick note' }
 ]
 
-const rawProjects = [
-  {
-    id: 1,
-    slug: 'study-notes-dashboard',
-    title: 'Study Notes Dashboard',
-    year: '2026',
-    category: 'Web App',
-    featured: true,
-    stack: ['Vue 3', 'Vite', 'Pinia', 'Chart UI'],
-    summary:
-      'A personal dashboard for organizing learning notes, weekly goals, and progress snapshots in one interface.',
-    links: {
-      github: 'https://github.com/yourname/study-notes-dashboard',
-      demo: 'https://your-demo-link.example.com'
-    },
-    sections: [
-      {
-        heading: 'Overview',
-        paragraphs: [
-          'This project combines note capture, progress tracking, and category-based browsing in a single dashboard.',
-          'The goal was to make learning logs easier to revisit and turn into public notes later.'
-        ]
-      },
-      {
-        heading: 'Key features',
-        paragraphs: [
-          'The app includes note grouping, progress cards, and weekly review views so study activity feels easier to navigate.'
-        ],
-        list: ['Category filters', 'Weekly review cards', 'Simple visual summaries']
-      },
-      {
-        heading: 'What I learned',
-        paragraphs: [
-          'The biggest lesson was that even small personal tools feel more valuable when the information architecture is clear from the beginning.'
-        ]
-      }
-    ]
-  },
-  {
-    id: 2,
-    slug: 'portfolio-case-study-site',
-    title: 'Portfolio Case Study Site',
-    year: '2025',
-    category: 'Portfolio',
-    featured: true,
-    stack: ['Vue 3', 'Router', 'Responsive CSS'],
-    summary:
-      'A portfolio website focused on showing project context, decisions, and lessons instead of only screenshots.',
-    links: {
-      github: 'https://github.com/yourname/portfolio-case-study-site',
-      demo: 'https://your-demo-link.example.com'
-    },
-    sections: [
-      {
-        heading: 'Overview',
-        paragraphs: [
-          'The site was designed to present projects as case studies, with more room for trade-offs, process notes, and outcomes.'
-        ]
-      },
-      {
-        heading: 'Design direction',
-        paragraphs: [
-          'The layout favors readability, spacing, and sections over flashy interaction so the work stays the focus.'
-        ]
-      },
-      {
-        heading: 'What I learned',
-        paragraphs: [
-          'Writing clearly about why I made certain choices was as important as the UI itself.'
-        ]
-      }
-    ]
-  },
-  {
-    id: 3,
-    slug: 'mini-llm-playground',
-    title: 'Mini LLM Playground',
-    year: '2025',
-    category: 'AI Tool',
-    featured: false,
-    stack: ['Vue', 'Node', 'Prompt Testing'],
-    summary:
-      'A small interface for trying prompts, comparing outputs, and saving useful patterns during experiments.',
-    links: {
-      github: 'https://github.com/yourname/mini-llm-playground',
-      demo: 'https://your-demo-link.example.com'
-    },
-    sections: [
-      {
-        heading: 'Overview',
-        paragraphs: [
-          'This project started as a lightweight way to compare prompt variations without relying on scattered notes.'
-        ]
-      },
-      {
-        heading: 'Workflow',
-        paragraphs: [
-          'The main value came from logging inputs, outputs, and observations in a consistent structure.'
-        ]
-      },
-      {
-        heading: 'What I learned',
-        paragraphs: [
-          'A simple feedback loop beats a complex interface when the goal is frequent experimentation.'
-        ]
-      }
-    ]
-  }
+const ENTRY_TYPE_ORDER = ENTRY_TYPE_DEFINITIONS.map((item) => item.value)
+
+export const entryTypes = [
+  { value: 'all', label: 'All writing' },
+  ...ENTRY_TYPE_DEFINITIONS
 ]
 
-function toAnchor(text) {
-  return text
-    .toLowerCase()
+function parseScalar(raw) {
+  const value = raw.trim()
+
+  if (!value.length) return ''
+  if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+    return value.slice(1, -1)
+  }
+  if (value === 'true') return true
+  if (value === 'false') return false
+  if (/^-?\d+(\.\d+)?$/.test(value)) return Number(value)
+  if (value.startsWith('[') && value.endsWith(']')) {
+    return value
+      .slice(1, -1)
+      .split(',')
+      .map((item) => parseScalar(item))
+      .filter(Boolean)
+  }
+  return value
+}
+
+function parseFrontmatter(raw) {
+  const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/)
+  if (!match) {
+    return { data: {}, content: raw.trim() }
+  }
+
+  const [, block, content] = match
+  const lines = block.split(/\r?\n/)
+  const data = {}
+  let currentKey = null
+
+  for (const line of lines) {
+    if (!line.trim()) continue
+
+    const listMatch = line.match(/^\s*-\s+(.*)$/)
+    if (listMatch && currentKey) {
+      if (!Array.isArray(data[currentKey])) data[currentKey] = []
+      data[currentKey].push(parseScalar(listMatch[1]))
+      continue
+    }
+
+    const pairMatch = line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/)
+    if (pairMatch) {
+      const [, key, value] = pairMatch
+      currentKey = key
+      data[key] = value === '' ? [] : parseScalar(value)
+      continue
+    }
+
+    currentKey = null
+  }
+
+  return { data, content: content.trim() }
+}
+
+function normalizeStringArray(value) {
+  if (Array.isArray(value)) {
+    return value.map((item) => String(item).trim()).filter(Boolean)
+  }
+  if (typeof value === 'string') {
+    const trimmed = value.trim()
+    return trimmed ? [trimmed] : []
+  }
+  return []
+}
+
+function uniqueStrings(values) {
+  return Array.from(new Set(values.map((item) => String(item).trim()).filter(Boolean)))
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+function renderInline(text) {
+  return escapeHtml(text)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>')
+}
+
+function flushParagraph(buffer, html) {
+  if (!buffer.length) return
+  html.push(`<p>${renderInline(buffer.join(' '))}</p>`)
+  buffer.length = 0
+}
+
+function flushList(items, html) {
+  if (!items.length) return
+  html.push(`<ul>${items.map((item) => `<li>${renderInline(item)}</li>`).join('')}</ul>`)
+  items.length = 0
+}
+
+function markdownToHtml(markdown) {
+  const lines = markdown.split(/\r?\n/)
+  const html = []
+  const paragraph = []
+  const listItems = []
+  const codeLines = []
+  let inCode = false
+
+  for (const line of lines) {
+    if (line.trim().startsWith('```')) {
+      flushParagraph(paragraph, html)
+      flushList(listItems, html)
+
+      if (inCode) {
+        html.push(`<pre><code>${escapeHtml(codeLines.join('\n'))}</code></pre>`)
+        codeLines.length = 0
+        inCode = false
+      } else {
+        inCode = true
+      }
+      continue
+    }
+
+    if (inCode) {
+      codeLines.push(line)
+      continue
+    }
+
+    const headingMatch = line.match(/^(#{1,3})\s+(.*)$/)
+    if (headingMatch) {
+      flushParagraph(paragraph, html)
+      flushList(listItems, html)
+      const level = headingMatch[1].length
+      const text = headingMatch[2].trim()
+      const anchor = toHash(text)
+      html.push(`<h${level} id="${anchor}">${renderInline(text)}</h${level}>`)
+      continue
+    }
+
+    const listMatch = line.match(/^\s*-\s+(.*)$/)
+    if (listMatch) {
+      flushParagraph(paragraph, html)
+      listItems.push(listMatch[1].trim())
+      continue
+    }
+
+    if (!line.trim()) {
+      flushParagraph(paragraph, html)
+      flushList(listItems, html)
+      continue
+    }
+
+    paragraph.push(line.trim())
+  }
+
+  flushParagraph(paragraph, html)
+  flushList(listItems, html)
+
+  if (codeLines.length) {
+    html.push(`<pre><code>${escapeHtml(codeLines.join('\n'))}</code></pre>`)
+  }
+
+  return html.join('')
+}
+
+function stripMarkdown(markdown) {
+  return markdown
+    .replace(/^---[\s\S]*?---/, '')
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[[^\]]+\]\(([^)]+)\)/g, ' ')
+    .replace(/[#>*`_-]/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim()
-    .replace(/\s+/g, '-')
-    .replace(/[^\w-]/g, '')
 }
 
-function withAnchors(items) {
-  return items.map((item) => ({
-    ...item,
-    sections: item.sections.map((section) => ({
-      ...section,
-      anchor: toAnchor(section.heading)
-    }))
-  }))
+function extractSections(markdown) {
+  const sections = markdown
+    .split(/\r?\n/)
+    .map((line) => line.match(/^##\s+(.*)$/))
+    .filter(Boolean)
+    .map((match) => ({ heading: match[1].trim(), anchor: toHash(match[1].trim()) }))
+
+  return sections.length ? sections : [{ heading: 'Overview', anchor: 'overview' }]
 }
 
-export const notes = withAnchors(rawNotes).sort((a, b) => new Date(b.date) - new Date(a.date))
+function getTopics(data, tags) {
+  if (tags.length) return tags
+  const fallback = data.category || 'General'
+  return uniqueStrings([fallback])
+}
 
-export const projects = withAnchors(rawProjects)
+function parseDocument(path, raw) {
+  const { data, content } = parseFrontmatter(raw)
+  const kind = path.includes('/projects/') ? 'project' : 'entry'
+  const sections = extractSections(content)
+  const base = {
+    ...data,
+    slug: data.slug || toHash(data.title || path.split('/').pop().replace('.md', '')),
+    content,
+    html: markdownToHtml(content),
+    sections,
+    excerpt: data.excerpt || stripMarkdown(content).slice(0, 180),
+    sourcePath: path
+  }
 
-export const noteCategories = Array.from(
-  notes.reduce((map, note) => {
-    map.set(note.category, (map.get(note.category) || 0) + 1)
-    return map
-  }, new Map())
-)
-  .map(([name, count]) => ({ name, count }))
-  .sort((a, b) => a.name.localeCompare(b.name, 'en'))
+  if (kind === 'project') {
+    const projectTags = uniqueStrings(normalizeStringArray(data.tags))
 
+    return {
+      ...base,
+      kind,
+      type: 'project',
+      year: String(data.year || new Date().getFullYear()),
+      category: data.category || 'Project',
+      stack: uniqueStrings(normalizeStringArray(data.stack)),
+      tags: projectTags,
+      topics: getTopics(data, projectTags),
+      featured: Boolean(data.featured),
+      links: {
+        github: data.github || '',
+        demo: data.demo || ''
+      }
+    }
+  }
+
+  const tags = uniqueStrings(normalizeStringArray(data.tags))
+  const relatedProjects = uniqueStrings([
+    ...normalizeStringArray(data.relatedProjects),
+    ...normalizeStringArray(data.relatedProject)
+  ])
+
+  return {
+    ...base,
+    kind,
+    type: ENTRY_TYPE_ORDER.includes(data.type) ? data.type : 'topic-note',
+    date: data.date || '2026-04-21',
+    category: data.category || 'General',
+    tags,
+    topics: getTopics(data, tags),
+    relatedProjects,
+    primaryProjectSlug: relatedProjects[0] || '',
+    visibility: data.visibility || 'public',
+    featured: Boolean(data.featured)
+  }
+}
+
+const documents = Object.entries(markdownFiles).map(([path, raw]) => parseDocument(path, raw))
+
+const projectsBase = documents.filter((item) => item.kind === 'project')
+const entriesBase = documents
+  .filter((item) => item.kind === 'entry' && item.visibility !== 'private')
+  .sort((a, b) => new Date(b.date) - new Date(a.date))
+
+const relatedEntriesMap = new Map(projectsBase.map((project) => [project.slug, []]))
+for (const entry of entriesBase) {
+  for (const projectSlug of entry.relatedProjects) {
+    if (!relatedEntriesMap.has(projectSlug)) {
+      relatedEntriesMap.set(projectSlug, [])
+    }
+    relatedEntriesMap.get(projectSlug).push(entry)
+  }
+}
+
+export const projects = projectsBase
+  .map((project) => {
+    const relatedEntries = (relatedEntriesMap.get(project.slug) || [])
+      .slice()
+      .sort((a, b) => new Date(a.date) - new Date(b.date))
+
+    return {
+      ...project,
+      relatedEntryCount: relatedEntries.length,
+      projectLogCount: relatedEntries.filter((item) => item.type === 'project-log').length,
+      meetingCount: relatedEntries.filter((item) => item.type === 'meeting-note').length,
+      technicalCount: relatedEntries.filter((item) => item.type === 'technical-note').length,
+      relatedTopics: uniqueStrings(relatedEntries.flatMap((item) => item.topics))
+    }
+  })
+  .sort((a, b) => String(b.year).localeCompare(String(a.year)))
+
+export const entries = entriesBase
 export const featuredProjects = projects.filter((project) => project.featured)
 
-export function getNoteBySlug(slug) {
-  return notes.find((note) => note.slug === slug)
+const topicMap = new Map()
+for (const entry of entries) {
+  for (const topic of entry.topics) {
+    if (!topicMap.has(topic)) topicMap.set(topic, [])
+    topicMap.get(topic).push(entry)
+  }
+}
+
+export const topicGroups = Array.from(topicMap.entries())
+  .map(([name, items]) => ({
+    name,
+    count: items.length,
+    items: items.slice().sort((a, b) => new Date(b.date) - new Date(a.date))
+  }))
+  .sort((a, b) => a.name.localeCompare(b.name, 'en'))
+
+export const noteCategories = topicGroups.map(({ name, count }) => ({ name, count }))
+
+export function getEntryBySlug(slug) {
+  return entries.find((entry) => entry.slug === slug)
 }
 
 export function getProjectBySlug(slug) {
   return projects.find((project) => project.slug === slug)
+}
+
+export function getProjectsForEntry(entry) {
+  if (!entry?.relatedProjects?.length) return []
+  return projects.filter((project) => entry.relatedProjects.includes(project.slug))
+}
+
+export function getEntriesByTopic(topic) {
+  return (topicMap.get(topic) || []).slice().sort((a, b) => new Date(b.date) - new Date(a.date))
+}
+
+export function getProjectEntriesByProjectSlug(projectSlug) {
+  return entries
+    .filter((entry) => entry.relatedProjects.includes(projectSlug))
+    .sort((a, b) => new Date(a.date) - new Date(b.date))
+}
+
+export function getProjectEntriesGroupedByType(projectSlug) {
+  const grouped = new Map()
+  for (const entry of getProjectEntriesByProjectSlug(projectSlug)) {
+    if (!grouped.has(entry.type)) grouped.set(entry.type, [])
+    grouped.get(entry.type).push(entry)
+  }
+
+  return Array.from(grouped.entries())
+    .map(([type, items]) => ({
+      type,
+      label: getTypeLabel(type),
+      items: items.slice().sort((a, b) => new Date(b.date) - new Date(a.date))
+    }))
+    .sort((a, b) => ENTRY_TYPE_ORDER.indexOf(a.type) - ENTRY_TYPE_ORDER.indexOf(b.type))
+}
+
+export function getAdjacentProjectLog(currentSlug) {
+  const current = getEntryBySlug(currentSlug)
+  if (!current || current.type !== 'project-log' || !current.primaryProjectSlug) {
+    return { previous: null, next: null }
+  }
+
+  const logs = getProjectEntriesByProjectSlug(current.primaryProjectSlug).filter((item) => item.type === 'project-log')
+  const index = logs.findIndex((item) => item.slug === currentSlug)
+
+  return {
+    previous: index > 0 ? logs[index - 1] : null,
+    next: index >= 0 && index < logs.length - 1 ? logs[index + 1] : null
+  }
+}
+
+export function getTypeLabel(value) {
+  return entryTypes.find((item) => item.value === value)?.label || value
 }

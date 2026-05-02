@@ -2,23 +2,23 @@
   <section>
     <div class="hero hero-home">
       <div>
-        <span class="eyebrow">Notes + Projects + Categories + TOC</span>
-        <h1>A personal site that grows with your learning and your work</h1>
+        <span class="eyebrow">Obsidian → Git → Blog</span>
+        <h1>One project can hold docs, logs, meetings, and learning notes</h1>
         <p>
-          Use this structure as a combined learning blog and portfolio. Publish study notes consistently, show projects
-          clearly, and keep long pages easy to browse with table-of-contents navigation.
+          Public writing lives in Markdown. Each entry can belong to multiple projects, multiple topic tags, and one
+          content type, so your blog works like a lightweight knowledge base instead of a flat post list.
         </p>
 
         <div class="hero-actions">
-          <RouterLink class="button primary" to="/notes">Browse notes</RouterLink>
+          <RouterLink class="button primary" to="/notes">Open writing</RouterLink>
           <RouterLink class="button ghost" to="/projects">View projects</RouterLink>
         </div>
       </div>
 
       <aside class="hero-side hero-side-grid">
         <div class="stat-card">
-          <strong>{{ notes.length }}</strong>
-          <span>Notes</span>
+          <strong>{{ entries.length }}</strong>
+          <span>Public entries</span>
         </div>
         <div class="stat-card">
           <strong>{{ projects.length }}</strong>
@@ -26,32 +26,38 @@
         </div>
         <div class="stat-card">
           <strong>{{ noteCategories.length }}</strong>
-          <span>Categories</span>
+          <span>Topics</span>
         </div>
         <div class="stat-card">
-          <strong>TOC</strong>
-          <span>Detail pages</span>
+          <strong>{{ linkedEntryCount }}</strong>
+          <span>Project-linked notes</span>
         </div>
       </aside>
     </div>
 
     <div class="section-head">
-      <h2>Start from either direction</h2>
-      <p>Readers can explore your latest learning notes first, or jump directly into the projects you want to highlight.</p>
+      <h2>How this version is organized</h2>
+      <p>Every public Markdown file now has three useful dimensions: type, related projects, and topic tags.</p>
     </div>
 
     <div class="home-overview home-three">
       <section class="panel overview-main">
         <div class="overview-head">
-          <h3>Latest notes</h3>
-          <RouterLink class="text-link" to="/notes">All notes</RouterLink>
+          <h3>Latest writing</h3>
+          <RouterLink class="text-link" to="/notes">All writing</RouterLink>
         </div>
         <div class="stack-list">
-          <article v-for="note in latestNotes" :key="note.id" class="stack-item">
-            <span class="tag">{{ note.category }}</span>
-            <h3>{{ note.title }}</h3>
-            <p>{{ note.excerpt }}</p>
-            <RouterLink class="text-link" :to="`/notes/${note.slug}`">Read note →</RouterLink>
+          <article v-for="entry in latestEntries" :key="entry.slug" class="stack-item">
+            <div class="card-tags">
+              <span class="tag">{{ getTypeLabel(entry.type) }}</span>
+              <span v-if="entry.relatedProjects.length" class="mini-tag">{{ entry.relatedProjects.length }} project link<span v-if="entry.relatedProjects.length > 1">s</span></span>
+            </div>
+            <h3>{{ entry.title }}</h3>
+            <p>{{ entry.excerpt }}</p>
+            <div class="card-tags">
+              <span v-for="topic in entry.topics.slice(0, 4)" :key="topic" class="mini-tag">#{{ topic }}</span>
+            </div>
+            <RouterLink class="text-link" :to="`/notes/${entry.slug}`">Read entry →</RouterLink>
           </article>
         </div>
       </section>
@@ -62,19 +68,23 @@
           <RouterLink class="text-link" to="/projects">All projects</RouterLink>
         </div>
         <div class="stack-list compact-stack">
-          <article v-for="project in featuredProjects" :key="project.id" class="stack-item compact-item">
+          <article v-for="project in featuredProjects" :key="project.slug" class="stack-item compact-item">
             <span class="tag">{{ project.category }}</span>
             <h3>{{ project.title }}</h3>
-            <p>{{ project.summary }}</p>
-            <RouterLink class="text-link" :to="`/projects/${project.slug}`">View case study →</RouterLink>
+            <p>{{ project.excerpt }}</p>
+            <div class="project-metrics">
+              <span class="mini-tag">{{ project.relatedEntryCount }} linked entries</span>
+              <span class="mini-tag">{{ project.projectLogCount }} logs</span>
+            </div>
+            <RouterLink class="text-link" :to="`/projects/${project.slug}`">View project →</RouterLink>
           </article>
         </div>
       </section>
 
       <section class="panel overview-side">
         <div class="overview-head">
-          <h3>Categories</h3>
-          <RouterLink class="text-link" to="/categories">Open category page</RouterLink>
+          <h3>Topics</h3>
+          <RouterLink class="text-link" to="/categories">Open topics</RouterLink>
         </div>
         <div class="toc-tags">
           <RouterLink
@@ -92,11 +102,10 @@
 </template>
 
 <script setup>
-import { featuredProjects, noteCategories, notes, projects } from '../data/content'
+import { computed } from 'vue'
+import { entries, featuredProjects, getTypeLabel, noteCategories, projects } from '../data/content'
+import { toHash } from '../lib/format'
 
-const latestNotes = notes.slice(0, 4)
-
-function toHash(value) {
-  return value.toLowerCase().replace(/\s+/g, '-')
-}
+const latestEntries = computed(() => entries.slice(0, 5))
+const linkedEntryCount = computed(() => entries.filter((item) => item.relatedProjects.length).length)
 </script>

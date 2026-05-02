@@ -6,6 +6,7 @@ import ProjectsView from '../views/ProjectsView.vue'
 import ProjectDetailView from '../views/ProjectDetailView.vue'
 import CategoriesView from '../views/CategoriesView.vue'
 import AboutView from '../views/AboutView.vue'
+import LedgerView from '../views/LedgerView.vue'
 
 const router = createRouter({
   history: createWebHashHistory(),
@@ -16,7 +17,8 @@ const router = createRouter({
     { path: '/projects', name: 'projects', component: ProjectsView },
     { path: '/projects/:slug', name: 'project-detail', component: ProjectDetailView },
     { path: '/categories', name: 'categories', component: CategoriesView },
-    { path: '/about', name: 'about', component: AboutView }
+    { path: '/about', name: 'about', component: AboutView },
+    { path: '/ledger-room', name: 'ledger-room', component: LedgerView }
   ],
   scrollBehavior(to) {
     if (to.hash) {

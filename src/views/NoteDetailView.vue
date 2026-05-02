@@ -1,43 +1,55 @@
 <template>
-  <section v-if="note">
-    <RouterLink class="back-link" to="/notes">← Back to notes</RouterLink>
+  <section v-if="entry">
+    <RouterLink class="back-link" to="/notes">← Back to writing</RouterLink>
 
     <div class="reading-layout">
       <article class="post-content">
         <div class="detail-top">
-          <span class="tag">{{ note.category }}</span>
+          <span class="tag">{{ getTypeLabel(entry.type) }}</span>
           <div class="card-tags">
-            <span v-for="tag in note.tags" :key="tag" class="mini-tag">#{{ tag }}</span>
+            <span class="mini-tag">{{ entry.category }}</span>
+            <span v-for="tag in entry.topics" :key="tag" class="mini-tag">#{{ tag }}</span>
           </div>
         </div>
-        <h1>{{ note.title }}</h1>
-        <div class="post-meta">{{ formatDate(note.date) }}</div>
 
-        <div class="post-body">
-          <section
-            v-for="section in note.sections"
-            :id="section.anchor"
-            :key="section.anchor"
-            class="article-section"
-          >
-            <h2>{{ section.heading }}</h2>
-            <p v-for="paragraph in section.paragraphs" :key="paragraph">{{ paragraph }}</p>
+        <h1>{{ entry.title }}</h1>
+        <div class="post-meta">{{ formatDate(entry.date) }}</div>
 
-            <ul v-if="section.list?.length">
-              <li v-for="item in section.list" :key="item">{{ item }}</li>
-            </ul>
-          </section>
+        <div v-if="relatedProjects.length" class="linked-project panel compact-callout">
+          <div>
+            <strong>Linked projects</strong>
+            <p>{{ relatedProjects.map((project) => project.title).join(' · ') }}</p>
+          </div>
+          <div class="card-tags">
+            <RouterLink
+              v-for="project in relatedProjects"
+              :key="project.slug"
+              class="button ghost"
+              :to="`/projects/${project.slug}`"
+            >
+              Open {{ project.title }}
+            </RouterLink>
+          </div>
+        </div>
+
+        <div class="post-body markdown-body" v-html="entry.html" />
+
+        <div v-if="entry.type === 'project-log'" class="log-nav">
+          <RouterLink v-if="adjacent.previous" class="button ghost" :to="`/notes/${adjacent.previous.slug}`">
+            ← Previous log
+          </RouterLink>
+          <RouterLink v-if="adjacent.next" class="button ghost" :to="`/notes/${adjacent.next.slug}`">Next log →</RouterLink>
         </div>
       </article>
 
-      <TableOfContents :sections="note.sections" />
+      <TableOfContents :sections="entry.sections" />
     </div>
   </section>
 
   <section v-else class="empty-state">
-    <h1>Note not found</h1>
-    <p>The note you opened does not exist yet. Update the slug or add the content in the data file.</p>
-    <RouterLink class="button primary" to="/notes">Back to notes</RouterLink>
+    <h1>Entry not found</h1>
+    <p>Create a Markdown file in <code>src/content/public</code> and add frontmatter with a matching slug.</p>
+    <RouterLink class="button primary" to="/notes">Back to writing</RouterLink>
   </section>
 </template>
 
@@ -45,16 +57,11 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import TableOfContents from '../components/TableOfContents.vue'
-import { getNoteBySlug } from '../data/content'
+import { getAdjacentProjectLog, getEntryBySlug, getProjectsForEntry, getTypeLabel } from '../data/content'
+import { formatDate } from '../lib/format'
 
 const route = useRoute()
-const note = computed(() => getNoteBySlug(route.params.slug))
-
-function formatDate(value) {
-  return new Intl.DateTimeFormat('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric'
-  }).format(new Date(value))
-}
+const entry = computed(() => getEntryBySlug(route.params.slug))
+const relatedProjects = computed(() => getProjectsForEntry(entry.value || {}))
+const adjacent = computed(() => getAdjacentProjectLog(route.params.slug))
 </script>
