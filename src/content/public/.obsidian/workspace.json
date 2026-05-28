@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "logs/game-design-meeting-01.md",
+                "file": "logs/game-design-log-03.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "game-design-meeting-01"
+              "title": "game-design-log-03"
             }
           }
         ]
@@ -172,16 +172,26 @@
   "active": "ad4db97229488b23",
   "lastOpenFiles": [
     "logs/game-design-log-02.md",
+    "logs/game-design-log-03.md",
+    "logs/game-design-log-04.md",
+    "logs/game-design-log-05.md",
+    "logs/game-design-log-06.md",
+    "logs/game-design-log-07.md",
+    "logs/game-design-log-08.md",
+    "logs/game-design-log-04 1 1 1 1 1.md",
+    "2026-05-06.md",
+    "projects/study-notes-dashboard.md",
+    "projects/personal-learning-space.md",
+    "notes/frontend-state-management-notes.md",
+    "notes/character-animation-pipeline.md",
+    "notes/building-a-consistent-learning-system.md",
+    "logs/game-design-meeting-01.md",
     "logs/game-design-log-01.md",
+    "projects/game-design.md",
+    "2026-05-07.md",
     "2026-04-27.md",
     "2026-04-23.md",
     "2026-04-20.md",
-    "notes/character-animation-pipeline.md",
-    "notes/building-a-consistent-learning-system.md",
-    "notes/frontend-state-management-notes.md",
-    "projects/game-design.md",
-    "logs/game-design-log-03.md",
-    "logs/game-design-meeting-01.md",
     "logs/idea-on-category-pages.md",
     "logs/blog-rebuild-log-02.md",
     "logs/blog-rebuild-log-01.md"

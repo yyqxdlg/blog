@@ -17,7 +17,7 @@ github: https://github.com/yourname/personal-learning-space
 demo: https://your-demo-link.example.com
 excerpt: A public learning blog that treats projects, technical docs, logs, and topic notes as one connected knowledge system.
 ---
-## Overview
+# Overview
 This project turns a portfolio-style starter into a writing-first blog. The public side is driven by Markdown files so the source of truth can live in Obsidian and Git.
 
 ## Structure
